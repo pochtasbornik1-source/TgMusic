@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+aiogram
+supabase
+httpx
+pydantic
+python-dotenv
