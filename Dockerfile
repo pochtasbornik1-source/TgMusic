@@ -17,5 +17,5 @@ ENV PYTHONPATH="/app"
 
 EXPOSE 8000
 
-# Передача управления единому uvicorn-серверу с поддержкой системной переменной PORT
-CMD sh -c "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+# Передача управления единому uvicorn-серверу
+CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
