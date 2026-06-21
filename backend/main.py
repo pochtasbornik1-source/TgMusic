@@ -5,8 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Optional
 import uvicorn
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,12 +21,16 @@ from bot.main import bot, dp
 async def lifespan(app: FastAPI):
     polling_task = None
     if bot:
-        polling_task = asyncio.create_task(dp.start_polling(bot))
+        await bot.delete_webhook(drop_pending_updates=True)
+        polling_task = asyncio.create_task(dp.start_polling(bot, handle_signals=False))
     yield
     if polling_task:
         polling_task.cancel()
+        try:
+            await bot.session.close()
+        except Exception:
+            pass
 
-# Связывание long-polling сессии бота с жизненным циклом веб-сервера
 app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
@@ -46,6 +51,10 @@ class LikeRequest(BaseModel):
 FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
+@app.get("/")
+async def root_redirect():
+    return RedirectResponse(url="/static/index.html")
+
 @app.get("/api/health")
 async def health_check():
     return {"status": "ok"}
@@ -55,8 +64,6 @@ async def get_feed(telegram_id: Optional[int] = None, limit: int = 20):
     try:
         if telegram_id:
             user_res = supabase.table("users").select("id").eq("telegram_id", telegram_id).execute()
-            
-            # Проверка на наличие данных перед обращением по индексу
             if user_res.data:
                 user_uuid = user_res.data[0]["id"]
                 query = supabase.table("user_likes").select("tracks(tags)").eq("user_id", user_uuid).execute()
@@ -70,7 +77,6 @@ async def get_feed(telegram_id: Optional[int] = None, limit: int = 20):
                     from collections import Counter
                     common_tags = [tag for tag, count in Counter(user_tags).most_common(3)]
                     recommended_tracks = await search_tracks_by_tags(tags=common_tags, limit=limit)
-                    
                     if recommended_tracks:
                         return recommended_tracks
 
