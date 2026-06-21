@@ -1,38 +1,42 @@
-import os
-import httpx
+import asyncio
+from yt_dlp import YoutubeDL
 from typing import List, Dict, Any
-from dotenv import load_dotenv
 
-load_dotenv()
-
-JAMENDO_CLIENT_ID = os.getenv("JAMENDO_CLIENT_ID", "56d30cce")
-BASE_URL = "https://api.jamendo.com/v3.0"
-
-async def get_popular_tracks(limit: int = 10) -> List[Dict[str, Any]]:
-    params = {
-        "client_id": JAMENDO_CLIENT_ID,
-        "format": "json",
-        "limit": limit,
-        "order": "popularity_total",
-        "include": "musicinfo"
+async def search_youtube(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """Ищет треки через yt-dlp (быстрый парсинг)."""
+    ydl_opts = {
+        'extract_flat': True,
+        'quiet': True,
+        'no_warnings': True,
+        'default_search': 'ytsearch',
     }
     
-    async with httpx.AsyncClient() as client:
-        response = await client.get(f"{BASE_URL}/tracks/", params=params)
-        response.raise_for_status()
-        return response.json().get("results", [])
+    loop = asyncio.get_event_loop()
+    with YoutubeDL(ydl_opts) as ydl:
+        # Выполняем блокирующую операцию в потоке, чтобы не вешать асинхронный цикл
+        results = await loop.run_in_executor(None, lambda: ydl.extract_info(f"ytsearch{limit}:{query}", download=False))
+        
+    tracks = []
+    if 'entries' in results:
+        for entry in results['entries']:
+            tracks.append({
+                "track_id": entry.get("id"),
+                "title": entry.get("title"),
+                "artist": entry.get("uploader", "Unknown Artist"),
+                "cover_url": f"https://img.youtube.com/vi/{entry.get('id')}/mqdefault.jpg"
+            })
+    return tracks
 
-async def search_tracks_by_tags(tags: List[str], limit: int = 10) -> List[Dict[str, Any]]:
-    """Поиск композиций по вхождению любого из тегов (логическое ИЛИ)."""
-    params = {
-        "client_id": JAMENDO_CLIENT_ID,
-        "format": "json",
-        "limit": limit,
-        "tagsany": ",".join(tags),  # Заменено 'tags' на 'tagsany'
-        "order": "popularity_total"
+async def get_stream_url(track_id: str) -> str:
+    """Получает прямую аудио-ссылку через yt-dlp."""
+    ydl_opts = {
+        'format': 'bestaudio/best',
+        'quiet': True,
+        'no_warnings': True,
     }
     
-    async with httpx.AsyncClient() as client:
-        response = await client.get(f"{BASE_URL}/tracks/", params=params)
-        response.raise_for_status()
-        return response.json().get("results", [])
+    loop = asyncio.get_event_loop()
+    with YoutubeDL(ydl_opts) as ydl:
+        url = f"https://www.youtube.com/watch?v={track_id}"
+        info = await loop.run_in_executor(None, lambda: ydl.extract_info(url, download=False))
+        return info.get('url')

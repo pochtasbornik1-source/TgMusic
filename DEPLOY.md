@@ -27,13 +27,13 @@
 1. Перейдите во вкладку **Settings** вашего сервиса на Railway.
 2. В разделе **Networking** нажмите **Generate Domain**. Вы получите ссылку вида `https://tgmusic-production.up.railway.app`.
 3. Добавьте еще одну переменную окружения:
-   - `WEBAPP_URL` = `https://ваш-домен.railway.app/static/index.html`
+   - `WEBAPP_URL` = `https://tgmusic-production.up.railway.app`
 
 ## 4. Запуск бота
 
 1. В @BotFather пропишите команду `/setwebapp`.
 2. Выберите вашего бота.
-3. Отправьте ему ссылку: `https://ваш-домен.railway.app/static/index.html`.
+3. Отправьте ему ссылку: `https://tgmusic-production.up.railway.app`.
 
 ## Почему Railway?
 - **Без карты:** Если заходить через GitHub и иметь нормальную активность в аккаунте, карту обычно не просят.

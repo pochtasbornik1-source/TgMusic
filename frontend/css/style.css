@@ -4,83 +4,207 @@ body {
     background-color: var(--tg-theme-bg-color, #fff);
     color: var(--tg-theme-text-color, #000);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     height: 100vh;
     overflow: hidden;
 }
 
-#player-container {
-    width: 90%;
-    max-width: 400px;
-    text-align: center;
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-.track-info img {
+header {
+    padding: 15px;
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+}
+
+.search-container {
+    display: flex;
+    gap: 10px;
+}
+
+#search-input {
+    flex-grow: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--tg-theme-hint-color, #ccc);
+    background: var(--tg-theme-bg-color);
+    color: var(--tg-theme-text-color);
+}
+
+#search-btn {
+    background: var(--tg-theme-button-color, #2481cc);
+    color: white;
+    border-radius: 10px;
+    padding: 0 15px;
+}
+
+#content {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.track-card {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: var(--tg-theme-secondary-bg-color);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.track-card img {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    margin-right: 15px;
+}
+
+.track-details {
+    flex-grow: 1;
+}
+
+.track-title {
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.track-artist {
+    font-size: 0.8rem;
+    color: var(--tg-theme-hint-color);
+}
+
+#bottom-nav {
+    position: fixed;
+    bottom: 0;
     width: 100%;
-    aspect-ratio: 1/1;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    object-fit: cover;
-    margin-bottom: 20px;
+    display: flex;
+    background: var(--tg-theme-secondary-bg-color);
+    border-top: 1px solid var(--tg-theme-hint-color);
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
-#title {
-    font-size: 1.5rem;
-    margin: 10px 0 5px;
+.nav-item {
+    flex: 1;
+    padding: 15px 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--tg-theme-hint-color);
+}
+
+.nav-item.active {
+    color: var(--tg-theme-button-color);
+    font-weight: bold;
+}
+
+#mini-player {
+    bottom: 60px; /* Поднимаем над навигацией */
+}
+
+.empty-msg {
+    text-align: center;
+    padding: 40px;
+    color: var(--tg-theme-hint-color);
+}
+
+.mini-info {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+}
+
+#mini-cover {
+    width: 40px;
+    height: 40px;
+    border-radius: 5px;
+    margin-right: 10px;
+}
+
+.mini-text {
+    max-width: 200px;
+}
+
+#mini-title {
+    font-size: 0.8rem;
+    font-weight: bold;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-#artist {
-    font-size: 1.1rem;
-    color: var(--tg-theme-hint-color, #999);
-    margin: 0 0 30px;
+#mini-artist {
+    font-size: 0.7rem;
+    color: var(--tg-theme-hint-color);
+}
+
+#mini-progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--tg-theme-button-color);
+    width: 0%;
+}
+
+#full-player {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--tg-theme-bg-color);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#close-player {
+    align-self: flex-start;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+}
+
+.track-info img {
+    width: 80%;
+    max-width: 300px;
+    aspect-ratio: 1/1;
+    border-radius: 20px;
+    margin-bottom: 30px;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .progress-container {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 20px;
-    font-size: 0.8rem;
-    color: var(--tg-theme-hint-color);
+    margin-bottom: 30px;
 }
 
 #progress-bar {
     flex-grow: 1;
-    accent-color: var(--tg-theme-button-color, #2481cc);
 }
 
 .buttons {
     display: flex;
-    justify-content: space-around;
+    gap: 40px;
     align-items: center;
 }
 
-button {
-    border: none;
-    cursor: pointer;
-    background: none;
-    transition: transform 0.1s;
-}
-
-button:active {
-    transform: scale(0.9);
-}
-
 .main-btn {
-    font-size: 3rem;
-    color: var(--tg-theme-button-color, #2481cc);
+    font-size: 3.5rem;
+    color: var(--tg-theme-button-color);
 }
 
 .secondary-btn {
-    font-size: 1.8rem;
-    color: var(--tg-theme-text-color);
-}
-
-#like-btn.active {
-    color: #ff3b30;
+    font-size: 2rem;
 }

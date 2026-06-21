@@ -8,27 +8,60 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div id="player-container">
-        <div class="track-info">
-            <img id="cover" src="https://via.placeholder.com/300" alt="Cover">
-            <h1 id="title">Загрузка...</h1>
-            <h2 id="artist">Пожалуйста, подождите</h2>
+    <div id="app">
+        <header>
+            <div class="search-container">
+                <input type="search" id="search-input" placeholder="Поиск треков и артистов...">
+            </div>
+        </header>
+
+        <main id="content">
+            <div id="feed" class="track-list"></div>
+            <div id="favorites" class="track-list hidden"></div>
+        </main>
+
+        <nav id="bottom-nav">
+            <button id="nav-feed" class="nav-item active">🏠 Лента</button>
+            <button id="nav-fav" class="nav-item">❤️ Избранное</button>
+        </nav>
+
+        <div id="mini-player" class="hidden">
+            <div class="mini-info">
+                <img id="mini-cover" src="" alt="">
+                <div class="mini-text">
+                    <div id="mini-title"></div>
+                    <div id="mini-artist"></div>
+                </div>
+            </div>
+            <div class="mini-controls">
+                <button id="mini-play-pause">▶️</button>
+            </div>
+            <div id="mini-progress-bar"></div>
         </div>
 
-        <div class="controls">
-            <div class="progress-container">
-                <span id="current-time">0:00</span>
-                <input type="range" id="progress-bar" value="0" max="100">
-                <span id="duration">0:00</span>
+        <!-- Полноэкранный плеер (скрыт по умолчанию) -->
+        <div id="full-player" class="hidden">
+            <button id="close-player">▼</button>
+            <div class="track-info">
+                <img id="cover" src="" alt="Cover">
+                <h1 id="title"></h1>
+                <h2 id="artist"></h2>
             </div>
-
-            <div class="buttons">
-                <button id="like-btn" class="secondary-btn">❤️</button>
-                <button id="play-pause-btn" class="main-btn">▶️</button>
-                <button id="next-btn" class="secondary-btn">⏭️</button>
+            <div class="controls">
+                <div class="progress-container">
+                    <span id="current-time">0:00</span>
+                    <input type="range" id="progress-bar" value="0" max="100">
+                    <span id="duration">0:00</span>
+                </div>
+                <div class="buttons">
+                    <button id="like-btn" class="secondary-btn">❤️</button>
+                    <button id="play-pause-btn" class="main-btn">▶️</button>
+                    <button id="next-btn" class="secondary-btn">⏭️</button>
+                </div>
             </div>
         </div>
     </div>
+    <audio id="audio-player"></audio>
     <script src="js/app.js"></script>
 </body>
 </html>

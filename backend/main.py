@@ -14,7 +14,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
 
 from backend.database import supabase
-from backend.music_provider import get_popular_tracks, search_tracks_by_tags
+from backend.music_provider import search_youtube, get_stream_url
 from bot.main import bot, dp
 
 @asynccontextmanager
@@ -60,31 +60,19 @@ async def health_check():
     return {"status": "ok"}
 
 @app.get("/api/feed")
-async def get_feed(telegram_id: Optional[int] = None, limit: int = 20):
+async def get_feed(query: str = "popular music", limit: int = 20):
     try:
-        if telegram_id:
-            user_res = supabase.table("users").select("id").eq("telegram_id", telegram_id).execute()
-            if user_res.data:
-                user_uuid = user_res.data[0]["id"]
-                query = supabase.table("user_likes").select("tracks(tags)").eq("user_id", user_uuid).execute()
-                
-                user_tags = []
-                for item in query.data:
-                    if item.get("tracks") and item["tracks"].get("tags"):
-                        user_tags.extend(item["tracks"]["tags"])
-                
-                if user_tags:
-                    from collections import Counter
-                    common_tags = [tag for tag, count in Counter(user_tags).most_common(3)]
-                    recommended_tracks = await search_tracks_by_tags(tags=common_tags, limit=limit)
-                    if recommended_tracks:
-                        return recommended_tracks
-
-        return await get_popular_tracks(limit=limit)
-        
+        return await search_youtube(query, limit=limit)
     except Exception as e:
-        print(f"Recommendation error: {e}")
-        return await get_popular_tracks(limit=limit)
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/stream/{track_id}")
+async def stream_track(track_id: str):
+    try:
+        url = await get_stream_url(track_id)
+        return {"stream_url": url}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/like")
 async def like_track(data: LikeRequest):
@@ -110,6 +98,29 @@ async def like_track(data: LikeRequest):
         }).execute()
 
         return {"status": "success", "message": "Track liked"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/favorites")
+async def get_favorites(telegram_id: int):
+    try:
+        # Получаем UUID пользователя по его telegram_id
+        user_res = supabase.table("users").select("id").eq("telegram_id", telegram_id).execute()
+        if not user_res.data:
+            return []
+        
+        user_uuid = user_res.data[0]["id"]
+
+        # Запрос: выбираем все треки, связанные с этим пользователем через user_likes
+        # Используем синтаксис Supabase для Join: select("tracks(*)")
+        res = supabase.table("user_likes") \
+            .select("tracks(*)") \
+            .eq("user_id", user_uuid) \
+            .execute()
+
+        # Форматируем результат, чтобы вернуть плоский список объектов треков
+        favorites = [item["tracks"] for item in res.data if item.get("tracks")]
+        return favorites
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
