@@ -104,25 +104,31 @@ async def like_track(data: LikeRequest):
 @app.get("/api/favorites")
 async def get_favorites(telegram_id: int):
     try:
-        # Получаем UUID пользователя по его telegram_id
         user_res = supabase.table("users").select("id").eq("telegram_id", telegram_id).execute()
         if not user_res.data:
             return []
         
         user_uuid = user_res.data[0]["id"]
 
-        # Запрос: выбираем все треки, связанные с этим пользователем через user_likes
-        # Используем синтаксис Supabase для Join: select("tracks(*)")
         res = supabase.table("user_likes") \
             .select("tracks(*)") \
             .eq("user_id", user_uuid) \
             .execute()
 
-        # Форматируем результат, чтобы вернуть плоский список объектов треков
-        favorites = [item["tracks"] for item in res.data if item.get("tracks")]
+        favorites = []
+        if res.data:
+            for item in res.data:
+                try:
+                    track_data = item.get("tracks")
+                    if track_data and isinstance(track_data, dict):
+                        favorites.append(track_data)
+                except Exception:
+                    continue
+        
         return favorites
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"Favorites error: {e}")
+        return []
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))

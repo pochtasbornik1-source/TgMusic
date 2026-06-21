@@ -68,7 +68,15 @@ async function playTrack(track) {
     miniPlayer.classList.remove('hidden');
     
     try {
-        const streamUrl = await getStreamUrl(track.track_id);
+        const response = await fetch(`/api/stream/${track.track_id}`);
+        if (!response.ok) {
+            tg.showAlert("Этот трек заблокирован YouTube. Включаем следующий...");
+            playNext();
+            return;
+        }
+        const data = await response.json();
+        const streamUrl = data.stream_url;
+        
         audio.src = streamUrl;
         audio.play();
         
@@ -77,7 +85,26 @@ async function playTrack(track) {
         tg.HapticFeedback.impactOccurred('light');
     } catch (e) {
         console.error("Playback error", e);
+        playNext();
     }
+}
+
+function playNext() {
+    // Находим текущий трек в списке и включаем следующий
+    const cards = document.querySelectorAll('.track-card');
+    let foundCurrent = false;
+    for (let i = 0; i < cards.length; i++) {
+        if (foundCurrent) {
+            cards[i].click();
+            return;
+        }
+        // Простая проверка по названию, так как у нас нет глобального индекса в этой версии
+        if (cards[i].querySelector('.track-title').innerText === currentTrack.title) {
+            foundCurrent = true;
+        }
+    }
+    // Если дошли до конца или не нашли - ничего не делаем или включаем первый
+    if (cards.length > 0 && foundCurrent) cards[0].click();
 }
 
 function updateMiniPlayer(track) {
